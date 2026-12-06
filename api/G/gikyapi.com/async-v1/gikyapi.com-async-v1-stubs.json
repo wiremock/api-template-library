@@ -1,0 +1,569 @@
+{
+  "mappings": [
+    {
+      "id": "471594fe-c28a-5b1d-b86c-b76ea5d7a99a",
+      "name": "Accept new fixture",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        },
+        "bodyPatterns": [
+          {
+            "equalToJson": "{\"model\": \"mock-video\", \"operation\": \"fixture_video\", \"input\": {\"prompt\": \"blue square\"}}"
+          }
+        ]
+      },
+      "response": {
+        "status": 202,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"queued\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "Accepted"
+    },
+    {
+      "id": "4faecb56-a43b-5981-b5ac-4386a79bbcaa",
+      "name": "Replay fixture while Accepted",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        },
+        "bodyPatterns": [
+          {
+            "equalToJson": "{\"model\": \"mock-video\", \"operation\": \"fixture_video\", \"input\": {\"prompt\": \"blue square\"}}"
+          }
+        ]
+      },
+      "response": {
+        "status": 202,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"queued\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Accepted"
+    },
+    {
+      "id": "17e19fbe-d761-5e3b-9d4e-8c18f032fc05",
+      "name": "Different body with accepted key while Accepted",
+      "priority": 7,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": "{\"error\": {\"code\": \"idempotency_conflict\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Accepted"
+    },
+    {
+      "id": "81b9c2a0-ec14-5ca9-9117-0f1eb51cabef",
+      "name": "Rate limiting while Accepted",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "rate-limit"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\"error\": {\"code\": \"rate_limited\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Retry-After": "5",
+          "X-RateLimit-Limit": "12",
+          "X-RateLimit-Remaining": "0"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Accepted"
+    },
+    {
+      "id": "36a90b0d-8366-5e6b-9776-078e4e9a8c50",
+      "name": "Service interruption while Accepted",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "unavailable"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "body": "{\"error\": {\"code\": \"service_unavailable\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Accepted"
+    },
+    {
+      "id": "871f1a83-73b1-57a3-beba-b1e5cd33707a",
+      "name": "Replay fixture while Seen",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        },
+        "bodyPatterns": [
+          {
+            "equalToJson": "{\"model\": \"mock-video\", \"operation\": \"fixture_video\", \"input\": {\"prompt\": \"blue square\"}}"
+          }
+        ]
+      },
+      "response": {
+        "status": 202,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"queued\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Seen"
+    },
+    {
+      "id": "9c2ba9c4-7946-5f67-8be7-bcef15e6f819",
+      "name": "Different body with accepted key while Seen",
+      "priority": 7,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": "{\"error\": {\"code\": \"idempotency_conflict\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Seen"
+    },
+    {
+      "id": "d97bff0e-185a-5ee2-a4e7-f4c2f0a1cc89",
+      "name": "Rate limiting while Seen",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "rate-limit"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\"error\": {\"code\": \"rate_limited\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Retry-After": "5",
+          "X-RateLimit-Limit": "12",
+          "X-RateLimit-Remaining": "0"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Seen"
+    },
+    {
+      "id": "6ef0619e-b0d4-5276-b133-72b0bd7dc191",
+      "name": "Service interruption while Seen",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "unavailable"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "body": "{\"error\": {\"code\": \"service_unavailable\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Seen"
+    },
+    {
+      "id": "bbd3d27d-7928-5de0-933a-b2db3f1396ff",
+      "name": "Replay fixture while Complete",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        },
+        "bodyPatterns": [
+          {
+            "equalToJson": "{\"model\": \"mock-video\", \"operation\": \"fixture_video\", \"input\": {\"prompt\": \"blue square\"}}"
+          }
+        ]
+      },
+      "response": {
+        "status": 202,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"queued\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Complete"
+    },
+    {
+      "id": "d26a22cc-c1a4-5814-a13f-1724204471e3",
+      "name": "Different body with accepted key while Complete",
+      "priority": 7,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "Idempotency-Key": {
+            "equalTo": "mock-task-1234"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": "{\"error\": {\"code\": \"idempotency_conflict\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Complete"
+    },
+    {
+      "id": "8b441ab2-2023-5e07-bf1c-3ba5209cbc3f",
+      "name": "Rate limiting while Complete",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "rate-limit"
+          }
+        }
+      },
+      "response": {
+        "status": 429,
+        "body": "{\"error\": {\"code\": \"rate_limited\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json",
+          "Retry-After": "5",
+          "X-RateLimit-Limit": "12",
+          "X-RateLimit-Remaining": "0"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Complete"
+    },
+    {
+      "id": "89dcac66-f00e-517a-ad99-adf4bd3ee2f4",
+      "name": "Service interruption while Complete",
+      "priority": 3,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          },
+          "X-Mock-Outcome": {
+            "equalTo": "unavailable"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "body": "{\"error\": {\"code\": \"service_unavailable\", \"retryable\": true}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Complete"
+    },
+    {
+      "id": "4401cf53-227a-5066-b2fc-972cfac63ae2",
+      "name": "Read task while Accepted",
+      "priority": 5,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"needs_review\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Accepted",
+      "newScenarioState": "Seen"
+    },
+    {
+      "id": "3167ba03-b834-5059-802a-0e29d98f67df",
+      "name": "Read task while Seen",
+      "priority": 5,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"succeeded\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [\"https://example.invalid/giky-synthetic-output.mp4\"], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Seen",
+      "newScenarioState": "Complete"
+    },
+    {
+      "id": "94ef624a-00e3-5704-b320-31941d38627b",
+      "name": "Read task while Complete",
+      "priority": 5,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/tasks/27165f11-74c3-45da-8043-7f0fced53140",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\"id\": \"27165f11-74c3-45da-8043-7f0fced53140\", \"model\": \"mock-video\", \"status\": \"succeeded\", \"billed_usd\": null, \"error_code\": null, \"outputs\": [\"https://example.invalid/giky-synthetic-output.mp4\"], \"created_at\": \"2026-12-06T00:00:00Z\", \"updated_at\": \"2026-12-06T00:00:00Z\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "scenarioName": "Synthetic Giky async task",
+      "requiredScenarioState": "Complete"
+    },
+    {
+      "id": "e5032754-0bf9-5fb2-a9c2-57ff989bf423",
+      "name": "Missing dummy authentication for POST",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\"error\": {\"code\": \"invalid_api_key\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "id": "3c1282a0-7376-543e-87e2-3a1d99114de5",
+      "name": "Invalid dummy authentication for POST",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "doesNotMatch": "^Bearer mock-token$"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\"error\": {\"code\": \"invalid_api_key\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "id": "5bc82ed6-3ec4-5f2b-84cc-ceba8caa6c7c",
+      "name": "Missing dummy authentication for GET",
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/v1/tasks/[^/]+",
+        "headers": {
+          "Authorization": {
+            "absent": true
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\"error\": {\"code\": \"invalid_api_key\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "id": "45645159-37cd-5489-b4d5-5a2ea9fd1a08",
+      "name": "Invalid dummy authentication for GET",
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/v1/tasks/[^/]+",
+        "headers": {
+          "Authorization": {
+            "doesNotMatch": "^Bearer mock-token$"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": "{\"error\": {\"code\": \"invalid_api_key\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "id": "0f377eda-7f5f-5e23-a892-d4d31afd3bff",
+      "name": "Other requests are outside the fixture",
+      "priority": 10,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/tasks",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": "{\"error\": {\"code\": \"invalid_input\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    },
+    {
+      "id": "0992047f-4636-5b08-a74f-b4fbc8ee3b98",
+      "name": "Unknown task",
+      "priority": 10,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/v1/tasks/[^/]+",
+        "headers": {
+          "Authorization": {
+            "equalTo": "Bearer mock-token"
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": "{\"error\": {\"code\": \"not_found\", \"retryable\": false}}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  ]
+}
