@@ -1,0 +1,396 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Giky API asynchronous task mock",
+    "version": "1.0.0",
+    "description": "Two-operation offline fixture. No traffic is forwarded to the Giky API."
+  },
+  "externalDocs": {
+    "description": "Live API reference",
+    "url": "https://gikyapi.com/docs/"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8175"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/v1/tasks": {
+      "post": {
+        "summary": "Create an asynchronous generation task",
+        "description": "Synthetic client-development fixture derived from the public contract. The live API is documented separately.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTask"
+              },
+              "example": {
+                "model": "mock-video",
+                "operation": "fixture_video",
+                "input": {
+                  "prompt": "blue square"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Task accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, unsupported operation, unpriced configuration, or invalid Idempotency-Key. Response includes error.parameter, error.message, and retryable: false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or restricted key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Configuration changed or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "operationId": "createTask",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/v1/tasks/{id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a task without exposing prompt, credentials or callback secrets",
+        "responses": {
+          "200": {
+            "description": "Task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, disabled or restricted API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task absent or belongs to a different account (or disallowed by key model restrictions)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded; Retry-After is in seconds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Maximum requests permitted in the current rate-limit window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Remaining requests in the current rate-limit window (0 when rate-limited).",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable; preserve task and request identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getTask",
+        "tags": [
+          "Tasks"
+        ],
+        "description": "Synthetic client-development fixture derived from the public contract. The live API is documented separately."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateTask": {
+        "type": "object",
+        "required": [
+          "model",
+          "operation",
+          "input"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "examples": [
+              "mock-video"
+            ],
+            "description": "Fixed synthetic model for the example."
+          },
+          "operation": {
+            "type": "string",
+            "description": "Fixed synthetic operation for the example."
+          },
+          "input": {
+            "type": "object",
+            "description": "Fixture input object containing a sample prompt."
+          },
+          "callback": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "endpoint_id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "endpoint_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "description": "Endpoint created in the signed-in Webhooks dashboard."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url",
+                  "secret"
+                ],
+                "additionalProperties": false,
+                "description": "Legacy integration on an administrator-approved origin.",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "secret": {
+                    "type": "string",
+                    "minLength": 32
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact public catalog model slug for this task when available."
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "submitting",
+              "running",
+              "succeeded",
+              "failed",
+              "needs_review"
+            ],
+            "type": "string"
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Safe task failure category. Examples: insufficient_balance, invalid_input, content_rejected, cancelled_before_submit, generation_failed, task_processing_error. Check the usage ledger before assuming a refund."
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sanitized human-readable explanation when status is failed or needs_review; null otherwise."
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Elapsed milliseconds from created_at to updated_at once status is terminal (succeeded or failed); null while queued, submitting, running, or needs_review."
+          },
+          "billed_usd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+\\.\\d{6}$",
+            "description": "Immutable ledger-verified USD settlement formatted to 6 decimal places (for example \"0.308000\") when status is succeeded and a verified settlement record is attached; currently null until direct billing-ledger readback is enabled (and always null while in progress, failed/refunded, or in needs_review)."
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Conservative ISO-8601 expiration hint (24 hours from task completion) for returned output URLs when status is succeeded and outputs are present; null otherwise. Upstream signed URLs may expire earlier or later — download outputs promptly to your own storage."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Result file URLs when succeeded (included on both GET /v1/tasks/{id} and GET /v1/tasks). Download important files to your own storage."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "outputs",
+          "error_code",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "Task status projection. Read output URLs only after succeeded. needs_review is an uncertain outcome under reconciliation; poll the existing task rather than creating duplicate work. GET /v1/tasks returns tasks newest-first (created_at DESC, id DESC) with model and outputs included."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "description": "Sanitized human-readable explanation of the error."
+              },
+              "parameter": {
+                "type": "string",
+                "description": "Offending request field, header, or query parameter path when applicable (for example input.duration_seconds, input.resolution, input.unknown_key, operation, or Idempotency-Key)."
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "True for transient failures (429, 502, 503, 504); false for non-retryable client or conflict errors (400, 401, 402, 403, 404, 409)."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Request reference when provided by the task service; edge rejections may omit it."
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Giky API key from the signed-in API Keys workspace. Send only from a trusted server. Website cookies and MCP OAuth tokens do not authenticate this REST API."
+      }
+    }
+  }
+}
